@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Nexus Afiliator</title>
 
     <!-- Memanggil File Manifest Resmi -->
@@ -15,20 +18,31 @@
 </head>
 <body>
 
-    <!-- src diisi lewat script agar ?tkn= ikut diteruskan -->
-    <iframe id="nexusFrame"></iframe>
+    <iframe id="nexusFrame" allow="clipboard-read; clipboard-write; camera"></iframe>
 
     <script>
         const baseUrl = "https://script.google.com/macros/s/AKfycbwVfkHQEZlO9cssP2euCp7Fsc_eKcwXez9aDma6IDxPtLDtkPIVurmUoxI5VF51bwVL/exec";
-        const tkn = new URLSearchParams(window.location.search).get("tkn") || "";
-        document.getElementById("nexusFrame").src =
-          baseUrl + "?role=afiliator" + (tkn ? "&tkn=" + encodeURIComponent(tkn) : "");
+        const urlParams = new URLSearchParams(window.location.search);
+        const tkn = urlParams.get("tkn") || "";
 
-        // Mendaftarkan File Service Worker Resmi
+        // Susun URL dengan role=afiliator, token, dan timestamp (_v) agar tidak terkena cache browser
+        const targetUrl = new URL(baseUrl);
+        targetUrl.searchParams.set("role", "afiliator");
+        if (tkn) {
+            targetUrl.searchParams.set("tkn", tkn);
+        }
+        targetUrl.searchParams.set("_v", Date.now());
+
+        document.getElementById("nexusFrame").src = targetUrl.toString();
+
+        // Mendaftarkan File Service Worker Resmi tanpa cache agresif
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js')
-            .then(() => console.log("Service Worker Terdaftar!"))
-            .catch(err => console.log("Gagal:", err));
+            navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+                .then(reg => {
+                    reg.update();
+                    console.log("Service Worker Terdaftar!");
+                })
+                .catch(err => console.log("Gagal SW:", err));
         }
     </script>
 </body>
