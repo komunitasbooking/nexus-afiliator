@@ -4,21 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Nexus Afiliator</title>
-    
+
     <!-- Memanggil File Manifest Resmi -->
     <link rel="manifest" href="manifest.json">
 
     <style>
-        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background-color: #ffffff; }
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background-color: #f1f5f9; }
         iframe { border: none; width: 100%; height: 100%; }
     </style>
 </head>
 <body>
 
-    <!-- URL Aplikasi GAS Anda -->
-    <iframe src="https://script.google.com/macros/s/AKfycbyG4D-nC5F78C7JzuvPNTJDIWGZ680kz3tZ8r5NjyG3Cm8P0Zn2__aj2FG-VG7bOLWR/exec?role=afiliator"></iframe>
+    <!-- src diisi lewat script agar ?tkn= ikut diteruskan -->
+    <iframe id="nexusFrame"></iframe>
 
     <script>
+        const baseUrl = "https://script.google.com/macros/s/AKfycbyG4D-nC5F78C7JzuvPNTJDIWGZ680kz3tZ8r5NjyG3Cm8P0Zn2__aj2FG-VG7bOLWR/exec";
+        const tkn = new URLSearchParams(window.location.search).get("tkn") || "";
+        document.getElementById("nexusFrame").src =
+          baseUrl + "?role=afiliator" + (tkn ? "&tkn=" + encodeURIComponent(tkn) : "");
+
         // Mendaftarkan File Service Worker Resmi
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('sw.js')
